@@ -295,7 +295,8 @@ const examQ7Pool = [
 { type: "7 [구약성경 책 순서를 묻는 문제입니다.]", q: "구약성경 책의 순서가 바르게 된 것은 어느 것입니까?", options: ["여호수아-사사기-룻기", "열왕기하-열왕기상-역대상", "전도서-잠언-아가"], answer: 0 }
 ];
 const examQ8Pool = [
-{ type: "8 [성경 단어를 묻는 문제입니다.]", q: "야고보서 2장 10절 말씀에서 '율법'이 뜻하는 것은 무엇입니까?", options: ["구약성경에서 하나님이 우리에게 지키라고 주신 규칙", "구약성경 전체", "제사장의 말씀"], answer: 0 },
+{ type: "8 [성경 단어를 묻는 문제입니다.]", q: "야고보
+서 2장 10절 말씀에서 '율법'이 뜻하는 것은 무엇입니까?", options: ["구약성경에서 하나님이 우리에게 지키라고 주신 규칙", "구약성경 전체", "제사장의 말씀"], answer: 0 },
 { type: "8 [성경 단어를 묻는 문제입니다.]", q: "빌립보서 2장 14절 말씀에서 '시비'가 뜻하는 것은 무엇입니까?", options: ["투덜거리며 불평하는 것", "잘했는지 잘못했는지 다투는 일", "서로 돕고 섬기는 일"], answer: 1 },
 { type: "8 [성경 단어를 묻는 문제입니다.]", q: "마가복음 16장 15절 말씀에서 '복음(기쁜 소식)'이 뜻하는 것은 무엇입니까?", options: ["예수님이 우리 죄를 대신하여 죽으시고 다시 살아나셨다는 기쁜 소식", "이스라엘 백성이 애굽에서 나온 소식", "솔로몬 성전이 완공된 소식"], answer: 0 },
 { type: "8 [성경 단어를 묻는 문제입니다.]", q: "베드로전서 1장 25절 말씀에서 '세세토록 있도다'가 뜻하는 것은 무엇입니까?", options: ["잠시 나타났다가 사라지다", "오래가다, 없어지지 않다", "비밀로 감추어져 있다"], answer: 1 },
@@ -324,8 +325,7 @@ answer: 0
 }));
 const qContPool = verses.map(v => ({
 type: "말씀 이어가기",
-q: `“${v.contQ}” 다음으로 이어질 바른 말씀은 무엇인가요? (${v.
-ref})`,
+q: “${v.contQ}” 다음으로 이어질 바른 말씀은 무엇인가요? (${v.ref}),
 options: [v.contA, ...pickOthers(verses.map(x => x.contA), v.contA, 3)],
 answer: 0
 }));
@@ -365,7 +365,7 @@ q: ${b.test}성경 ‘${b.name}’의 성경목록 약자로 바른 것은 무�
 options: [b.abbr, ...pickOthers(allBooks.map(x => x.abbr), b.abbr, 3)],
 answer: 0
 }));
-const qBookOrderPool = [];
+const qBookOrderPool = new Array();
 for (let i = 0; i < otBooks.length - 1; i++) {
 qBookOrderPool.push({
 type: "성경목록 순서 맞추기",
@@ -451,11 +451,11 @@ sub: "기출 8유형 실전 연습"
 };
 let currentCat = "total";
 let currentSetNum = 1;
-let activeQuestions = [];
+let activeQuestions = new Array();
 let isRetryMode = false;
 let currentIndex = 0;
-let userAnswers = [];
-let lastWrongQuestions = [];
+let userAnswers = new Array();
+let lastWrongQuestions = new Array();
 function showScreen(id) {
 document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
 document.getElementById(id).classList.add('active');
@@ -473,7 +473,7 @@ grid.innerHTML = '';
 for (let i = 1; i <= meta.count; i++) {
 const card = document.createElement('button');
 card.className = 'set-card';
-card.innerHTML = <div class="set-card-top"><span class="set-pill ${meta.pillClass}">${meta.pill}</span><span style="font-size:13px; color:#d92525; font-weight:700;">풀기 →</span></div><strong>${meta.title} ${i}세트</strong><span>${meta.sub}</span>;
+card.innerHTML = '' + meta.pill + '풀기 →' + meta.title + ' ' + i + '세트' + meta.sub + '';
 card.addEventListener('click', () => startQuiz(cat, i));
 grid.appendChild(card);
 }
@@ -511,7 +511,7 @@ activeQuestions = prepareQuestions(cat, ALL_DATA[cat][setNum]);
 currentIndex = 0;
 userAnswers = new Array(activeQuestions.length).fill(null);
 const tagEl = document.getElementById('current-set-label');
-tagEl.textContent = ${catMeta[cat].title} ${setNum}세트;
+tagEl.textContent = catMeta[cat].title + ' ' + setNum + '세트';
 tagEl.classList.remove('retry-mode');
 showScreen('quiz-screen');
 renderQuestion();
@@ -523,7 +523,7 @@ activeQuestions = prepareQuestions(currentCat, lastWrongQuestions);
 currentIndex = 0;
 userAnswers = new Array(activeQuestions.length).fill(null);
 const tagEl = document.getElementById('current-set-label');
-tagEl.textContent = ${catMeta[currentCat].title} ${currentSetNum}세트 · 오답 복습;
+tagEl.textContent = catMeta[currentCat].title + ' ' + currentSetNum + '세트 · 오답 복습';
 tagEl.classList.add('retry-mode');
 showScreen('quiz-screen');
 renderQuestion();
@@ -532,9 +532,9 @@ function renderQuestion() {
 const item = activeQuestions[currentIndex];
 const total = activeQuestions.length;
 const labels = item.isABC ? ["A", "B", "C"] : ["1", "2", "3", "4"];
-document.getElementById('question-counter').textContent = ${currentIndex + 1} / ${total};
-document.getElementById('progress-fill').style.width = ${((currentIndex + 1) / total) * 100}%;
-document.getElementById('q-type').textContent = item.isABC ? item.type : Q${currentIndex + 1}. ${item.type};
+document.getElementById('question-counter').textContent = (currentIndex + 1) + ' / ' + total;
+document.getElementById('progress-fill').style.width = (((currentIndex + 1) / total) * 100) + '%';
+document.getElementById('q-type').textContent = item.isABC ? item.type : 'Q' + (currentIndex + 1) + '. ' + item.type;
 document.getElementById('q-text').innerHTML = item.q.replace(/\n/g, '
 ');
 const optionsList = document.getElementById('options-list');
@@ -542,7 +542,7 @@ optionsList.innerHTML = '';
 item.options.forEach((opt, idx) => {
 const btn = document.createElement('button');
 btn.className = 'option-btn' + (userAnswers[currentIndex] === idx ? ' selected' : '');
-btn.innerHTML = <span class="opt-circle">${labels[idx]}</span><span>${opt}</span>;
+btn.innerHTML = '' + labels[idx] + '' + opt + '';
 btn.addEventListener('click', () => {
 userAnswers[currentIndex] = idx;
 renderQuestion();
@@ -556,7 +556,7 @@ nextBtn.textContent = currentIndex === total - 1 ? '결과 확인하기' : '다�
 }
 function showResult() {
 let correctCount = 0;
-lastWrongQuestions = [];
+lastWrongQuestions = new Array();
 const reviewList = document.getElementById('review-list');
 reviewList.innerHTML = '';
 activeQuestions.forEach((item, idx) => {
@@ -566,21 +566,27 @@ if (isCorrect) correctCount++;
 else lastWrongQuestions.push(item);
 const labels = item.isABC ? ["A) ", "B) ", "C) "] : ["", "", "", ""];
 const div = document.createElement('div');
-div.className = review-item ${isCorrect ? 'is-correct' : 'is-wrong'};
-div.innerHTML = <div class="review-header"><span>${item.isABC ? item.type : '문제 ' + (idx + 1) + ' · ' + item.type}</span><span class="${isCorrect ? 'badge-ok' : 'badge-no'}">${isCorrect ? '⭕ 정답' : '❌ 오답'}</span></div><div class="review-q">${item.q.replace(/\n/g, '<br>')}</div><div class="review-ans"><p>내가 고른 답: <strong>${userAns !== null ? labels[userAns] + item.options[userAns] : '미선택'}</strong></p>${!isCorrect ? '<p style="color:#16a34a;">정답: <strong>' + labels[item.answer] + item.options[item.answer] + '</strong></p>' : ''}</div>;
+div.className = 'review-item ' + (isCorrect ? 'is-correct' : 'is-wrong');
+const titleStr = item.isABC ? item.type : '문제 ' + (idx + 1) + ' · ' + item.type;
+const statusStr = isCorrect ? '⭕ 정답' : '❌ 오답';
+const statusCls = isCorrect ? 'badge-ok' : 'badge-no';
+const userAnsText = userAns !== null ? labels[userAns] + item.options[userAns] : '미선택';
+const correctAnsHtml = !isCorrect ? '정답: ' + labels[item.answer] + item.options[item.answer] + '' : '';
+div.innerHTML = '' + titleStr + '' + statusStr + '' + item.q.replace(/\n/g, '
+') + '내가 고른 답: ' + userAnsText + '' + correctAnsHtml + '';
 reviewList.appendChild(div);
 });
 const total = activeQuestions.length;
 const score = Math.round((correctCount / total) * 100);
 document.getElementById('result-set-info').textContent = isRetryMode
-? ${catMeta[currentCat].title} ${currentSetNum}세트 · 오답 다시 풀기 결과
-: ${catMeta[currentCat].title} ${currentSetNum}세트 결과;
-document.getElementById('result-score').textContent = ${score}점;
-document.getElementById('result-detail').textContent = 총 ${total}문제 중 ${correctCount}문제를 맞혔어요!;
+? catMeta[currentCat].title + ' ' + currentSetNum + '세트 · 오답 다시 풀기 결과'
+: catMeta[currentCat].title + ' ' + currentSetNum + '세트 결과';
+document.getElementById('result-score').textContent = score + '점';
+document.getElementById('result-detail').textContent = '총 ' + total + '문제 중 ' + correctCount + '문제를 맞혔어요!';
 const retryBtn = document.getElementById('retry-wrong-btn');
 if (lastWrongQuestions.length > 0) {
 retryBtn.style.display = 'block';
-retryBtn.textContent = 🔄 틀린 문제만 다시 풀기 (${lastWrongQuestions.length}문제);
+retryBtn.textContent = '🔄 틀린 문제만 다시 풀기 (' + lastWrongQuestions.length + '문제)';
 } else {
 retryBtn.style.display = 'none';
 }
